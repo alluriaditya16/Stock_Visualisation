@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📈 StockSense AI - Advanced Stock Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary: #00c3ff;
+            --secondary: #6c757d;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f8f9fa;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00c3ff, #0084ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+        
+        .form-control, .form-control:focus {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #00c3ff, #0084ff);
+            border: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 195, 255, 0.3);
+        }
+        
+        .stock-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 195, 255, 0.1);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stock-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stock-card img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 0.3rem solid rgba(0, 195, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00c3ff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .ticker-tape {
+            background: linear-gradient(90deg, rgba(0,195,255,0.1) 0%, rgba(0,132,255,0.2) 100%);
+            padding: 1rem 0;
+            margin: 2rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-radius: 10px;
+        }
+        
+        .ticker-item {
+            display: inline-block;
+            padding: 0 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--primary);
+            animation: ticker 30s linear infinite;
+        }
+        
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .prediction-table {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+        
+        .prediction-table table {
+            margin: 0;
+            color: var(--light);
+        }
+        
+        .prediction-table th {
+            background: rgba(0, 195, 255, 0.2);
+            border: none;
+            padding: 1rem;
+        }
+        
+        .prediction-table td {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.75rem 1rem;
+            vertical-align: middle;
+        }
+        
+        .prediction-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .stock-header {
+            background: linear-gradient(135deg, rgba(0,195,255,0.1) 0%, rgba(0,132,255,0.2) 100%);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stock-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(0,195,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-graph-up-arrow me-2"></i>StockSense AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <!-- Hero Section -->
+        <div class="text-center mb-5 animate__animated animate__fadeIn">
+            <h1 class="display-4 fw-bold mb-3">AI-Powered Stock Predictions</h1>
+            <p class="lead text-muted mb-4">Get accurate stock price predictions using advanced machine learning algorithms</p>
+            
+            <!-- Search Form -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <form action="/predict" method="post" class="needs-validation" novalidate>
+                        {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
+                        <div class="input-group input-group-lg mb-3 shadow">
+                            <span class="input-group-text bg-dark border-dark text-white"><i class="bi bi-search"></i></span>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   name="company_code" 
+                                   placeholder="Enter stock symbol (e.g., AAPL, MSFT, GOOGL)" 
+                                   value="{{ request.form.company_code if request.form else '' }}" 
+                                   required>
+                            <button class="btn btn-primary px-4" type="submit" id="predictBtn">
+                                <span class="spinner-border spinner-border-sm d-none" id="spinner" role="status" aria-hidden="true"></span>
+                                <span id="btnText">Predict <i class="bi bi-arrow-right"></i></span>
+                            </button>
+                        </div>
+                        <div class="text-muted small">
+                            <i class="bi bi-info-circle"></i> Try these symbols: AAPL, MSFT, GOOGL, AMZN, TSLA, META, NVDA, NFLX
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Animation -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h4>Analyzing stock data...</h4>
+            <p class="text-muted">This may take a few moments</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="{% if not close_price_img %}d-none{% endif %}">
+            {% if close_price_img %}
+                <!-- Stock Header -->
+                <div class="stock-header text-center mb-5 animate__animated animate__fadeIn">
+                    <h2 class="display-5 fw-bold mb-2">{{ request.form.company_code.upper() }}</h2>
+                    <div class="d-flex justify-content-center gap-3">
+                        <span class="badge bg-primary bg-opacity-25 text-primary p-2">LSTM Predictions</span>
+                        <span class="badge bg-success bg-opacity-25 text-success p-2">Real-time Analysis</span>
+                        <span class="badge bg-info bg-opacity-25 text-info p-2">Technical Indicators</span>
+                    </div>
+                </div>
+
+                <!-- Ticker Tape -->
+                <div class="ticker-tape mb-5">
+                    <div class="ticker-item">📈 {{ request.form.company_code.upper() }} • S&P 500 • NASDAQ • DJI • RUSSELL 2000 • CRYPTO • FOREX • COMMODITIES • {{ request.form.company_code.upper() }} • S&P 500 • NASDAQ • DJI • RUSSELL 2000 • CRYPTO • FOREX • COMMODITIES</div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="row g-4">
+                    <!-- Close Price -->
+                    <div class="col-12">
+                        <div class="card h-100 animate__animated animate__fadeInUp">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-graph-up me-2"></i>Close Price History</span>
+                                <span class="badge bg-primary">Historical Data</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="stock-card">
+                                    <img src="{{ close_price_img }}" alt="Close Price History" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Volume & Moving Averages -->
+                    <div class="col-lg-6">
+                        <div class="card h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-bar-chart-line me-2"></i>Trading Volume</span>
+                                <span class="badge bg-info">Liquidity</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="stock-card">
+                                    <img src="{{ volume_img }}" alt="Trading Volume" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-sliders me-2"></i>Moving Averages</span>
+                                <span class="badge bg-warning text-dark">Trend Analysis</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="stock-card">
+                                    <img src="{{ moving_avg_img }}" alt="Moving Averages" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Predictions -->
+                    <div class="col-12">
+                        <div class="card animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-robot me-2"></i>AI Price Predictions</span>
+                                <span class="badge bg-danger">Forecast</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="stock-card">
+                                    <img src="{{ predictions_img }}" alt="Price Predictions" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prediction Table -->
+                    {% if prediction_table %}
+                    <div class="col-12">
+                        <div class="card animate__animated animate__fadeInUp" style="animation-delay: 0.4s">
+                            <div class="card-header">
+                                <i class="bi bi-table me-2"></i>Prediction Data
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="prediction-table">
+                                    {{ prediction_table | safe }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-center text-white-50 py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-md-start mb-3 mb-md-0">
+                    <p class="mb-0">© 2023 StockSense AI. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-white-50 me-3"><i class="bi bi-github"></i></a>
+                    <a href="#" class="text-white-50 me-3"><i class="bi bi-twitter"></i></a>
+                    <a href="#" class="text-white-50"><i class="bi bi-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form submission handling
+        document.querySelector('form').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').classList.add('d-none');
+            document.getElementById('spinner').classList.remove('d-none');
+            document.getElementById('btnText').textContent = 'Analyzing...';
+            document.getElementById('predictBtn').disabled = true;
+        });
+
+        // Enable tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Auto-hide alerts after 5 seconds
+        var alertList = document.querySelectorAll('.alert');
+        alertList.forEach(function(alert) {
+            setTimeout(function() {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+
+        // Add animation on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const animateElements = document.querySelectorAll('.animate__animated');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.visibility = 'visible';
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            animateElements.forEach(element => {
+                element.style.visibility = 'hidden';
+                element.style.animationPlayState = 'paused';
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>
